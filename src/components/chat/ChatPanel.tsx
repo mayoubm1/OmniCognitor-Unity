@@ -23,6 +23,8 @@ export default function ChatPanel({ persona = "noura", context }: ChatPanelProps
   const [memoryUnlocked, setMemoryUnlocked] = useState(false);
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
+  const messageListRef = useRef<HTMLDivElement>(null);
+  const [followLatest, setFollowLatest] = useState(true);
   const { tokens, push, clear } = useShadowBuffer();
 
   const voice = useVoice({
@@ -67,8 +69,8 @@ export default function ChatPanel({ persona = "noura", context }: ChatPanelProps
   }, [user, loading]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    if (followLatest) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [busy, followLatest, messages]);
 
   const send = useCallback(
     async (rawText: string) => {
@@ -210,7 +212,15 @@ export default function ChatPanel({ persona = "noura", context }: ChatPanelProps
         </div>
       )}
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+      <div
+        ref={messageListRef}
+        className="flex-1 space-y-3 overflow-y-auto px-4 py-3"
+        onScroll={() => {
+          const container = messageListRef.current;
+          if (!container) return;
+          setFollowLatest(container.scrollHeight - container.scrollTop - container.clientHeight < 72);
+        }}
+      >
         {messages.length === 0 && (
           <div className="mt-6 text-center text-xs leading-relaxed text-slate-400">
             {context ? (
@@ -226,6 +236,17 @@ export default function ChatPanel({ persona = "noura", context }: ChatPanelProps
         {messages.map((m) => (
           <MessageBubble key={m.id} message={m} />
         ))}
+        {busy && (
+          <div className="flex w-fit items-center gap-2 rounded-2xl bg-brand-50 px-3 py-2 text-xs text-brand-700 ring-1 ring-brand-100" role="status" aria-label="Noura is composing a response">
+            <span className="noura-typing-dots" aria-hidden><i /><i /><i /></span>
+            <span>Noura is {messages[messages.length - 1]?.body ? "streaming…" : "typing…"}</span>
+          </div>
+        )}
+        {!followLatest && messages.length > 0 && (
+          <button type="button" onClick={() => { setFollowLatest(true); endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }} className="sticky bottom-2 mx-auto block rounded-full bg-slate-900 px-3 py-1.5 text-[10px] font-semibold text-white shadow-lg hover:bg-slate-700">
+            Jump to latest
+          </button>
+        )}
         <div ref={endRef} />
       </div>
 

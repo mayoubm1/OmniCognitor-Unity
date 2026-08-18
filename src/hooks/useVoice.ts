@@ -33,9 +33,10 @@ export function useVoice(opts?: {
   const rafRef = useRef<number>(0);
   const finalBufferRef = useRef("");
 
-  const supported =
-    typeof window !== "undefined" &&
-    Boolean(window.SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition);
+  const recognitionWindow = typeof window === "undefined"
+    ? null
+    : (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown });
+  const supported = Boolean(recognitionWindow?.SpeechRecognition || recognitionWindow?.webkitSpeechRecognition);
 
   const teardownAudio = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -117,6 +118,10 @@ export function useVoice(opts?: {
       }
     });
 
+    if (!rec) {
+      setError("Speech recognition is not supported in this browser.");
+      return;
+    }
     handleRef.current = rec;
     setRecording(true);
     try {

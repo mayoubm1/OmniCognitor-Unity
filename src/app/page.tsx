@@ -96,6 +96,20 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="rounded-3xl border border-brand-100 bg-gradient-to-r from-brand-50 via-white to-fuchsia-50 p-6 shadow-sm md:p-7">
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand-600">Noura experience layer</p>
+            <h2 className="mt-2 text-2xl font-bold text-slate-900">Explore the living network with context, not friction.</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">The Unity now carries Noura’s guided discovery patterns: searchable hub pathways, visible streaming feedback, intentional conversation scrolling, and an interface that preserves space for reflection.</p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            <Link href="/hubs" className="rounded-full bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">Search the hub network</Link>
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("noura:open", { detail: { context: "Help me find the most relevant TELsTP hub for my current work." } }))} className="rounded-full bg-white px-4 py-2 text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">Ask Noura for guidance</button>
+          </div>
+        </div>
+      </section>
+
       <section id="pillars" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PILLARS.map((p) => (
           <div

@@ -31,6 +31,27 @@ html[dir="rtl"] body {
   scroll-margin-top: 84px;
 }
 
+.noura-typing-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.noura-typing-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: noura-typing-bounce 0.9s ease-in-out infinite;
+}
+
+.noura-typing-dots i:nth-child(2) { animation-delay: 0.14s; }
+.noura-typing-dots i:nth-child(3) { animation-delay: 0.28s; }
+
+@keyframes noura-typing-bounce {
+  0%, 100% { transform: translateY(0); opacity: 0.42; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

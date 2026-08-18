@@ -18,11 +18,26 @@ export type RecognitionHandle = {
   setLang: (lang: string) => void;
 };
 
+type BrowserRecognition = {
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  lang: string;
+  onresult: ((event: any) => void) | null;
+  onend: (() => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+type BrowserRecognitionConstructor = new () => BrowserRecognition;
+
 export function createRecognition(opts: RecognitionOptions): RecognitionHandle | null {
-  const SR =
-    (typeof window !== "undefined" &&
-      (window.SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: typeof window.SpeechRecognition }).webkitSpeechRecognition)) ||
-    null;
+  const recognitionWindow = typeof window === "undefined"
+    ? null
+    : (window as unknown as { SpeechRecognition?: BrowserRecognitionConstructor; webkitSpeechRecognition?: BrowserRecognitionConstructor });
+  const SR = recognitionWindow?.SpeechRecognition ?? recognitionWindow?.webkitSpeechRecognition ?? null;
   if (!SR) return null;
 
   const rec = new SR();
@@ -33,7 +48,7 @@ export function createRecognition(opts: RecognitionOptions): RecognitionHandle |
 
   let finalText = "";
 
-  rec.onresult = (e: SpeechRecognitionEvent) => {
+  rec.onresult = (e) => {
     let interimText = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const transcript = e.results[i][0].transcript;
@@ -49,7 +64,7 @@ export function createRecognition(opts: RecognitionOptions): RecognitionHandle |
     finalText = "";
   };
 
-  rec.onerror = (e: SpeechRecognitionErrorEvent) => {
+  rec.onerror = (e) => {
     if (e.error !== "aborted") opts.onError(e.error);
   };
 

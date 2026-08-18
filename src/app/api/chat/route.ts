@@ -65,8 +65,8 @@ export async function POST(req: NextRequest) {
 
     const proposal = clean.match(/^\/propose\s+(.+)$/i);
     if (proposal) {
-      const [title, summary] = proposal[1].split("|").map((s) => s.trim());
-      const { data, error } = await supabaseAdmin
+      const [title, summary] = proposal[1].split("|").map((s: string) => s.trim());
+      const { data, error } = await supabaseAdmin()
         .from("code_change_proposals")
         .insert({ proposed_by: persona, title: (title || "Untitled change").slice(0, 140), summary: summary || "" })
         .select("id,title,summary")
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
           `${data.summary || ""}\n\nProposal id: ${data.id}\nQueued by ${def.name} (${persona}).`
         );
         if (issueUrl) {
-          await supabaseAdmin.from("code_change_proposals").update({ github_issue_url: issueUrl }).eq("id", data.id);
+          await supabaseAdmin().from("code_change_proposals").update({ github_issue_url: issueUrl }).eq("id", data.id);
         }
       }
       return json({
@@ -164,21 +164,22 @@ export async function POST(req: NextRequest) {
         }
 
         if (full.trim()) {
-          await supabaseAdmin
-            .from("messages")
-            .insert({ user_id: user.id, persona, kind: "assistant", body: full.trim(), language })
-            .then(() => undefined)
-            .catch(() => undefined);
-          await supabaseAdmin
-            .from("memory_entries")
-            .insert({
+          try {
+            await supabaseAdmin().from("messages").insert({ user_id: user.id, persona, kind: "assistant", body: full.trim(), language });
+          } catch {
+            // Chat persistence must not interrupt the streamed response.
+          }
+          try {
+            await supabaseAdmin().from("memory_entries").insert({
               user_id: user.id,
               persona,
               kind: "summary",
               content: `Exchange with ${def.name}: ${full.trim().slice(0, 500)}`,
               importance: 1
-            })
-            .catch(() => undefined);
+            });
+          } catch {
+            // Memory summarization is non-blocking for the active conversation.
+          }
         }
       }
     });
